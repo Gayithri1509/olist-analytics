@@ -136,3 +136,147 @@ Currency: BRL. Data window: 2016-09-04 to 2018-10-17. Net = excluding canceled a
 
 \- RJ and BA show about 12% lateness against about 4-5% in SP/PR/MG.
 
+
+
+
+
+\## Q6 Monthly delivery performance and reviews
+
+1\. Business question: Is delivery performance or customer satisfaction getting worse over time?
+
+2\. Query file: sql/04\_business\_queries/batch\_02.sql (Q6). Output: q06.csv
+
+3\. Result (delivered orders, months with 100+ orders):
+
+&#x20;  - Normal months: late 2.8% to 4.6%, avg review 4.14 to 4.31, low-review (1-2 stars) 9% to 13%. Example: Aug 2017 late 2.91%, review 4.31, low 9.39%.
+
+&#x20;  - Nov 2017: late 12.4%, avg delivery 15.1 days, review 3.99, low reviews 16.57%.
+
+&#x20;  - Feb 2018: late 14.14%, review 3.88, low 19.38%.
+
+&#x20;  - Mar 2018 (worst): late 18.96%, avg delivery 16.2 days, review 3.81, low 21.17%.
+
+&#x20;  - Apr 2018: late back to 4.5%, review 4.21, low 11.79%.
+
+&#x20;  - Months with the highest late % (Nov 2017, Dec 2017, Feb 2018, Mar 2018) are also the months with the highest low-review %.
+
+4\. What it means: Complaints did not rise steadily. They spiked in two windows (Nov-Dec 2017 and Feb-Mar 2018), and each spike lines up with a spike in late deliveries. The business recovered by Apr 2018.
+
+5\. Decision it supports: Treat lateness in peak or stressed periods as the first problem to fix. Plan courier capacity before November and check what happened in Feb-Mar 2018.
+
+6\. Caveats: Only delivered orders are counted. Jun-Aug 2018 show very short delivery (9.2, 8.9, 7.7 days), but orders still undelivered when the data ended are missing, so recent months look better than they are (ASSUMPTION, not verified). Months line up with each other (correlation), this does not prove lateness caused the low reviews.
+
+7\. Follow-ups: What happened in Feb-Mar 2018 (which states, categories, sellers)? Was Nov 2017 lateness driven by volume (7,288 orders vs 4,478 in Oct)?
+
+
+
+\## Q7 Review score distribution: late vs on-time
+
+1\. Business question: How do review scores differ between late and on-time orders?
+
+2\. Query file: batch\_02.sql (Q7). Output: q07.csv
+
+3\. Result:
+
+&#x20;  - On-time (89,447 reviewed orders): 62.26% gave 5 stars, 6.62% gave 1 star, 9.27% gave 1-2 stars (6.62 + 2.65).
+
+&#x20;  - Late (6,382 reviewed orders): 16.53% gave 5 stars, 53.76% gave 1 star, 62.41% gave 1-2 stars (calc).
+
+&#x20;  - A late order is about 8 times more likely to get 1 star (53.76 / 6.62, calc).
+
+4\. What it means: Lateness changes the whole shape of the review distribution, not only the average. More than half of late orders get the lowest rating.
+
+5\. Decision it supports: Late deliveries are the single biggest visible driver of complaints in this data, so delivery is the area to test first in Sprint 3.
+
+6\. Caveats: Only orders with a review are included (153 late orders have none, calc), so unhappy or happy silent customers are not seen. Not controlled for category, state or seller yet. Correlation only.
+
+7\. Follow-ups: Does the gap remain inside the same category and state? Do 1-star late orders mention delivery in the comment text?
+
+
+
+\## Q8 Review vs size of delay
+
+1\. Business question: Does a longer delay mean a worse review?
+
+2\. Query file: batch\_02.sql (Q8). Output: q08.csv
+
+3\. Result:
+
+&#x20;  - On time or early: 89,447 orders, avg review 4.29, low-review 9.27%.
+
+&#x20;  - Late 1-3 days: 1,852 orders, review 3.29, low-review 32.13%.
+
+&#x20;  - Late 4-7 days: 1,748 orders, review 2.10, low-review 67.68%.
+
+&#x20;  - Late 8-14 days: 1,447 orders, review 1.67, low-review 80.10%.
+
+&#x20;  - Late 15+ days: 1,335 orders, review 1.72, low-review 78.35%.
+
+4\. What it means: Reviews fall as delay grows, and the biggest damage happens early. Even 1-3 days late costs about 1 review point (4.29 to 3.29). After about a week late, reviews bottom out around 1.7.
+
+5\. Decision it supports: Treat "late more than 3 days" as the alert threshold for customer care and proactive messages. Better delivery promises matter, because small slips already hurt.
+
+6\. Caveats: The pattern (more delay, lower score) supports a lateness effect but does not prove it, since other problems can travel with late orders (damaged or wrong items). Delay is measured in whole days (DATEDIFF). Reviewed orders only.
+
+7\. Follow-ups: Does the pattern hold inside one category and one state (Sprint 3)? What share of late orders are late by more than 3 days?
+
+
+
+\## Q9 Where is the delay: seller or courier?
+
+1\. Business question: Is the delay on the seller side or the courier side?
+
+2\. Query file: batch\_02.sql (Q9). Output: q09.csv
+
+3\. Result:
+
+&#x20;  - On-time orders (89,941): seller dispatch 2.50 days, courier transit 7.93 days, total 10.94 days.
+
+&#x20;  - Late orders (6,535): seller dispatch 5.42 days, courier transit 27.87 days, total 33.91 days.
+
+&#x20;  - Late orders take about 22.97 extra days in total (calc). Courier transit is 19.94 of those (about 87%, calc) and seller dispatch is 2.92.
+
+4\. What it means: Both stages are slower in late orders, but the extra time is mostly in the courier transit stage.
+
+5\. Decision it supports: Start with logistics (courier performance, routes, carriers in the worst states). Treat slow seller dispatch (more than double on late orders) as a second action.
+
+6\. Caveats: Late orders are defined by delivery vs promised date, so orders with very long transit are late almost by definition. This describes where the extra days sit, not who is to blame. Averages use whole days and only orders that have the needed timestamps.
+
+7\. Follow-ups: Which states or routes have the longest transit? Do some sellers have much slower dispatch than others?
+
+
+
+\## Q10 States with the highest late rate
+
+1\. Business question: Which states are late most often, and how does the promise compare with reality?
+
+2\. Query file: batch\_02.sql (Q10). Output: q10.csv
+
+3\. Result (states with 500+ delivered orders):
+
+&#x20;  - MA 17.43% late, CE 13.76%, BA 12.16%, RJ 12.10% (12,353 delivered orders, the largest volume in this list), PA 11.21%, ES 10.73%.
+
+&#x20;  - Average promised delivery is 26 to 38 days against 15 to 24 actual days, about 10 days early on average (calc, e.g. RJ 27.0 vs 15.2, BA 30.1 vs 19.3).
+
+&#x20;  - Average review in these states is 3.83 to 4.16, close to each other.
+
+4\. What it means: The promise is padded by about 10 days, yet 10% to 17% of orders still miss it. So lateness is a long-tail problem (a minority of very slow orders), concentrated in the north-east states and RJ.
+
+5\. Decision it supports: Prioritise RJ for volume and BA, CE, MA for rate. Investigate the slow tail, not the average delivery time.
+
+6\. Caveats: Only states with 500+ delivered orders and only the top 10 by late %. Rate is not count: a big state with a lower rate can still have more late orders in total (not computed). State-level review averages differ little because most orders, even in high-late states, arrive on time. Q3 shows RJ review 3.90 while this query shows 3.96 because Q3 includes non-delivered orders and this one is delivered-only.
+
+7\. Follow-ups: How many late orders in total per state? Is the slow tail linked to cross-state shipping (seller far from customer)?
+
+
+
+\## Central question so far (descriptive, not causal)
+
+\- Late orders: 6,535 of 96,476 delivered (6.77%, calc) average review 2.27 vs 4.29 for on-time.
+
+\- Complaints spike when late deliveries spike (Nov 2017, Feb-Mar 2018), not in a steady rise.
+
+\- The extra days sit mostly in courier transit, and the damage to reviews starts at 1-3 days late.
+
+\- To prove it is lateness and not category, state or seller: controlled comparison in Sprint 3.
+
