@@ -1,0 +1,9 @@
+order_status,orders,pct_orders,payment_value
+delivered,96478,97.02,15422462.0
+shipped,1107,1.11,177214.0
+canceled,625,0.63,143256.0
+unavailable,609,0.61,126480.0
+invoiced,314,0.32,69138.0
+processing,301,0.3,69394.0
+created,5,0.01,688.0
+approved,2,0.0,241.0
