@@ -388,3 +388,127 @@ Currency: BRL. Data window: 2016-09-04 to 2018-10-17. Net = excluding canceled a
 
 7\. Follow-ups: How do reviews look for these top 10 products? Are expensive items shipped late more often?
 
+
+
+\## Q16 Seller revenue concentration
+
+1\. Business question: How concentrated is seller revenue in the top sellers?
+
+2\. Query file: sql/04\_business\_queries/batch\_04.sql (Q16). Output: q16.csv
+
+3\. Result: 3,053 sellers, 13,494,401 items revenue. Top 10 sellers earn 13.2%, top 100 sellers (3.3% of sellers, calc) earn 45.25%.
+
+4\. What it means: Revenue is moderately concentrated. A small group of sellers matters a lot, while the rest form a long tail.
+
+5\. Decision it supports: Put seller quality checks and support on the top 100 sellers first, because that is where almost half of the money flows.
+
+6\. Caveats: Items revenue only (price, no freight), net orders only. Concentration says nothing about quality.
+
+7\. Follow-ups: Are the top 100 sellers also the late ones? Which states are they in?
+
+
+
+\## Q17 Established sellers with the worst reviews
+
+1\. Business question: Which established sellers (50 or more orders) have the worst reviews?
+
+2\. Query file: batch\_04.sql (Q17). Output: q17.csv
+
+3\. Result (10 lowest, all with 50+ orders):
+
+&#x20;  - Avg review ranges from 2.33 to 3.33. The worst: seller 1ca7077d (SP, 115 orders) review 2.33, late 16.67%, dispatch 5.31 days.
+
+&#x20;  - Seller 2eb70248 (SP) has 202 orders and 42,629 revenue, review 2.70, late 11.23%, dispatch 10.75 days.
+
+&#x20;  - Seller 54965bbe (PR): late 30.14%, dispatch 15.14 days, review 3.00.
+
+&#x20;  - 9 of the 10 have a late rate above the overall 6.77% (calc), and 6 of the 10 take more than 5 days to dispatch (calc).
+
+&#x20;  - 6 of the 10 are in SP (calc).
+
+4\. What it means: Poorly reviewed sellers are often late and slow to dispatch, so seller behaviour is part of the problem. The link is not perfect: seller 602044f2 dispatches in 1.45 days but still has review 3.14, so other issues (product quality) exist too.
+
+5\. Decision it supports: Build a seller watch list (50+ orders, review below 3.5 and late above the average) and give these sellers a dispatch target.
+
+6\. Caveats: Only sellers with 50+ orders, so small bad sellers are hidden. A seller's review mixes product quality, packaging and courier. Seller late % depends on the courier too. Numbers are per seller, no causation.
+
+7\. Follow-ups: How many sellers are on such a watch list? How much revenue would be at risk if they left?
+
+
+
+\## Q18 Seller dispatch speed vs lateness
+
+1\. Business question: Does slow seller dispatch lead to late delivery and worse reviews?
+
+2\. Query file: batch\_04.sql (Q18). Output: q18.csv
+
+3\. Result (delivered orders, dispatch = approval to courier handover):
+
+&#x20;  - Within 1 day: 43,914 orders, late 4.38%, review 4.27.
+
+&#x20;  - 2-3 days: 28,648 orders, late 6.12%, review 4.17.
+
+&#x20;  - 4-7 days: 18,390 orders, late 8.58%, review 4.04.
+
+&#x20;  - More than 7 days: 5,509 orders, late 23.23%, review 3.53.
+
+&#x20;  - The more-than-7-days group is 5.7% of orders (calc) but about 20% of all late orders (1,280 of 6,534, calc), and its late rate is 5.3 times the fastest group (calc).
+
+4\. What it means: Slower dispatch means more lateness and lower reviews, and the damage jumps after one week of dispatch time.
+
+5\. Decision it supports: Set a seller dispatch target of 3 days, and flag sellers above 7 days.
+
+6\. Caveats: Late orders are mostly a courier-stage issue (Q9), so dispatch explains only a part. Orders with very slow dispatch may have other problems (stock, wrong item). Correlation only.
+
+7\. Follow-ups: Which sellers are in the more-than-7-days group? Does the pattern hold inside the same category and state (Sprint 3)?
+
+
+
+\## Q19 Same product bought again, by category
+
+1\. Business question: In which categories do customers buy the same product again?
+
+2\. Query file: batch\_04.sql (Q19). Output: q19.csv
+
+3\. Result (customer bought the same product in 2 or more separate orders):
+
+&#x20;  - sports\_leisure 58 pairs (58 customers), health\_beauty 42, home\_appliances 35, bed\_bath\_table 34, computers\_accessories 32.
+
+&#x20;  - The 10 categories together have 303 pairs (calc), which is tiny next to 94,990 customers.
+
+4\. What it means: Buying the same product again is very rare in this data. Repeat buying (3.04% of customers, 2,888) is mostly about different products.
+
+5\. Decision it supports: Do not build a "reorder the same item" feature. Retention ideas should focus on cross-selling other products, in categories like sports\_leisure and health\_beauty.
+
+6\. Caveats: Counts pairs of customer and product. My guess was that the top categories would be consumables, and the data does not show that (sports\_leisure and home\_appliances lead). Low counts, differences between categories are small and could be chance. Window is only about 2 years.
+
+7\. Follow-ups: What is the gap in days between the first and the second order for repeat customers? Do repeat customers have better first-order reviews?
+
+
+
+\## Q20 Payment methods and installments
+
+1\. Business question: How do customers pay, and how many installments do they use?
+
+2\. Query file: batch\_04.sql (Q20). Output: q20.csv
+
+3\. Result (net orders):
+
+&#x20;  - Credit card: 75,618 orders, 12,350,043 payments (78.5%, calc), average 3.51 installments.
+
+&#x20;  - Boleto: 19,539 orders, 2,826,802 (18.0%, calc).
+
+&#x20;  - Voucher: 3,745 orders, 349,874 (2.2%, calc). Debit card: 1,515 orders, 212,418 (1.3%, calc).
+
+&#x20;  - The four rows add up to 15,739,137, exactly the net revenue (calc).
+
+&#x20;  - Orders add up to 100,417 against about 98,207 net orders (calc), so about 2,200 orders used more than one payment method (calc).
+
+4\. What it means: Credit card with installments is the main way to pay (almost 4 in 5 BRL). Boleto, a cash voucher paid offline, is the second one.
+
+5\. Decision it supports: Keep installment options. Check boleto orders for payment delays or cancellation risk.
+
+6\. Caveats: Orders paid with several methods are counted in each method, so order counts cannot be summed. Payment value includes freight and may include installment interest (ASSUMPTION). Average installments for boleto, voucher and debit are 1.0 by definition.
+
+7\. Follow-ups: Do boleto orders cancel more often than credit card orders? Do more installments mean higher order value?
+

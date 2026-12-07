@@ -1,0 +1,5 @@
+dispatch_bucket,orders,late_pct,avg_review
+1 within 1 day,43914,4.38,4.27
+2 within 2-3 days,28648,6.12,4.17
+3 within 4-7 days,18390,8.58,4.04
+4 more than 7 days,5509,23.23,3.53
