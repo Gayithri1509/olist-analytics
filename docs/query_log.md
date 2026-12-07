@@ -280,3 +280,111 @@ Currency: BRL. Data window: 2016-09-04 to 2018-10-17. Net = excluding canceled a
 
 \- To prove it is lateness and not category, state or seller: controlled comparison in Sprint 3.
 
+
+
+
+
+\## Q11 States with the most high spenders
+
+1\. Business question: Which states have the highest share of high-spending customers?
+
+2\. Query file: sql/04\_business\_queries/batch\_03.sql (Q11). Output: q11.csv
+
+3\. Result (states with 500+ customers, ASSUMPTION: high spender = total spend of 500 BRL or more):
+
+&#x20;  - PB: 11.82% high spenders (61 of 516). PA: 9.53% (90 of 944). MT: 7.93%. CE: 7.61%. MA: 7.00%.
+
+&#x20;  - By money: BA high spenders bring 184,860 (194 customers), SC 169,147 (179 customers).
+
+4\. What it means: The share of big spenders is highest in smaller north and north-east states, not in the big revenue states. High-spender revenue in absolute terms is still small per state (under 190,000).
+
+5\. Decision it supports: A premium or loyalty offer could be tested first in PB, PA, CE and BA. Do not expect big revenue from it, the amounts are small.
+
+6\. Caveats: The 500 BRL threshold is my assumption, a different cut-off changes the ranking. The list only shows the top 10 states by share, and SP is not in it. Small states have few customers, so percentages move easily.
+
+7\. Follow-ups: Do high spenders in these states pay more freight and wait longer? Are they buying one expensive item or many items?
+
+
+
+\## Q12 Products with no net sales
+
+1\. Business question: How many products never produced a net sale?
+
+2\. Query file: batch\_03.sql (Q12). Output: q12.csv
+
+3\. Result: 222 of 32,951 products (0.67%, calc) have no sale outside canceled and unavailable orders.
+
+4\. What it means: The catalog is almost fully active, dead stock is tiny.
+
+5\. Decision it supports: No catalog clean-up is needed. Do not spend time on this.
+
+6\. Caveats: "No net sale" includes products that were only ordered in canceled or unavailable orders. It cannot show products that were listed but never ordered at all, because the dataset only lists products that appear in orders (ASSUMPTION).
+
+7\. Follow-ups: Do those 222 products sit in a few categories or sellers? Are they the unavailable ones?
+
+
+
+\## Q13 Sellers with no net sales
+
+1\. Business question: How many sellers never produced a net sale?
+
+2\. Query file: batch\_03.sql (Q13). Output: q13.csv
+
+3\. Result: 42 of 3,095 sellers (1.36%, calc) have no net sales. This explains why v\_seller\_performance has 3,053 sellers (3,095 minus 42).
+
+4\. What it means: Nearly every registered seller sold something. The inactive group is small.
+
+5\. Decision it supports: Seller onboarding is not the issue. Low priority.
+
+6\. Caveats: Same limits as Q12, these may be sellers whose only orders were canceled or unavailable.
+
+7\. Follow-ups: Are those 42 sellers all in canceled or unavailable orders? Which states are they in?
+
+
+
+\## Q14 Cross-state vs same-state shipping
+
+1\. Business question: Does cross-state shipping (seller state differs from customer state) mean slower delivery?
+
+2\. Query file: batch\_03.sql (Q14). Output: q14.csv
+
+3\. Result (delivered items):
+
+&#x20;  - Cross state: 70,333 items, avg delivery 15.0 days, late 7.81%, avg review 4.02.
+
+&#x20;  - Same state: 39,863 items, avg delivery 7.9 days, late 4.45%, avg review 4.20.
+
+&#x20;  - Cross-state is 63.8% of items (calc: 70,333 / 110,196). It takes 7.1 days longer (calc), is late 1.75 times as often (calc), and gets 0.18 lower review (calc).
+
+4\. What it means: Cross-state shipping is slower and a bit later, so distance is part of the lateness story. But the review gap is small compared with the late vs on-time gap (4.29 vs 2.27), so cross-state shipping alone does not explain the complaints.
+
+5\. Decision it supports: Longer routes need a longer promised date and better courier planning, but this is not the biggest lever. Do not switch sellers by state without more evidence.
+
+6\. Caveats: Item level, an order with 3 items counts 3 times. Delivered orders only. Most sellers may sit in a few states (for example SP), so "cross state" can mean "far from SP", this is not tested. Correlation only.
+
+7\. Follow-ups: How does the late rate change by seller state? Does the late rate stay higher for cross-state when comparing inside one customer state (Sprint 3)?
+
+
+
+\## Q15 Top 10 products by revenue
+
+1\. Business question: Which individual products earn the most?
+
+2\. Query file: batch\_03.sql (Q15). Output: q15.csv
+
+3\. Result:
+
+&#x20;  - Top product: health\_beauty item (id starting bb50f2e2) with 63,885 revenue from 195 units (about 328 per unit, calc).
+
+&#x20;  - Top 10 products together: 450,386 revenue (calc), about 3.34% of the 13,494,401 items revenue (calc).
+
+&#x20;  - Mix of high-price low-volume (computers: 35 units for 48,899, about 1,397 per unit, calc) and low-price high-volume (furniture\_decor: 527 units for 37,609, about 71 per unit, calc).
+
+4\. What it means: No single product matters much, revenue is spread across a very long catalog. The best sellers are a mix of expensive items and cheap items sold many times.
+
+5\. Decision it supports: No hero-product dependence, so one stock-out will not hurt revenue much. Focus on category and seller level, not individual products.
+
+6\. Caveats: Items revenue is price only (no freight), non-canceled orders. units\_sold is item rows, not unique customers. Product names are not in the data, only ids and categories.
+
+7\. Follow-ups: How do reviews look for these top 10 products? Are expensive items shipped late more often?
+
