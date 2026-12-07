@@ -1,0 +1,29 @@
+check,result,detail
+order_id is unique,PASS,99441 distinct of 99441 rows
+"99,441 orders",PASS,99441
+"96,096 unique customers (customer_unique_id)",PASS,96096
+27 customer states,PASS,27
+order status counts match SQL,PASS,"{'delivered': 96478, 'shipped': 1107, 'canceled': 625, 'unavailable': 609, 'invoiced': 314, 'processing': 301, 'created': 5, 'approved': 2}"
+"gross payments about 16,008,872",PASS,"16,008,872"
+"net payments about 15,739,137",PASS,"15,739,137"
+"lost about 269,735 (1.68% of gross)",PASS,"269,735 = 1.68%"
+"lost orders definition A = 1,234",PASS,1234
+"no delivery date (definition B) = 2,965",PASS,2965
+date range 2016-09-04 to 2018-10-17,PASS,2016-09-04 21:15:19 to 2018-10-17 17:30:18
+late + on-time = orders with a delivery date,PASS,6535 + 89941 vs 96476
+"6,535 late and 89,941 on-time",PASS,
+is_late agrees with delay_days > 0,PASS,
+delivery_days recomputed in Python matches SQL,PASS,
+no timestamps out of order: delivered before purchase,PASS,0 orders
+no timestamps out of order: approved before purchase,PASS,0 orders
+no timestamps out of order: carrier handover before approval,FAIL,1359 orders
+no timestamps out of order: delivered before carrier handover,FAIL,23 orders
+review_score only 1 to 5,PASS,
+"98,672 orders have a review",PASS,98672
+775 orders without items,PASS,775
+1 order without payment,PASS,1
+"no negative prices, freight or payments",PASS,
+primary_category missing only where the order has no items,PASS,
+Power BI orders.csv has the same rows,PASS,99441 vs 99441
+Power BI file has the extra columns,PASS,[]
+"Power BI net revenue matches 15,739,137",PASS,"15,739,137"
