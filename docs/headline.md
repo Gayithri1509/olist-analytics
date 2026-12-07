@@ -1,0 +1,1 @@
+6.8% of delivered orders arrive late and score about 2 stars lower (2.27 vs 4.29). The gap stays at 1.98 stars (95% CI -2.02 to -1.93) when compared within the same category, customer state and seller state (matched groups cover 72.7% of late orders). Association, not proven causation.

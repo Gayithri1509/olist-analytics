@@ -73,3 +73,5 @@ order_status  orders   pct
 - 775 orders have no items. To be checked by order_status in Sprint 2.
 - Data covers 2016-09-04 to 2018-10-17 only. Findings are limited to this window.
 - products_clean: products without a category are labelled unknown (1,425 reviewed orders in Q21). Not removed.
+- orders timestamps: 1,359 orders have carrier handover before approval and 23 orders have delivery before carrier handover (source inconsistency). Orders kept. Negative stage durations set to NULL for dispatch and courier analysis, flagged in carrier_before_approval and delivered_before_carrier.
+- Python validation notebook: 26 PASS, 2 FAIL. The 2 FAIL are the timestamp-order checks above, documented as known source issues.
