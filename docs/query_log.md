@@ -642,3 +642,143 @@ Currency: BRL. Data window: 2016-09-04 to 2018-10-17. Net = excluding canceled a
 
 7\. Follow-ups: Do boleto orders cancel more often than credit card orders? Do more installments mean higher order value?
 
+
+
+\## Q26 Repeat rate by first-order lateness
+
+1\. Business question: Do customers whose first order arrived late come back less often?
+
+2\. Query file: sql/04\_business\_queries/batch\_06.sql (Q26). Output: q26.csv
+
+3\. Result (net orders, customer's first order):
+
+&#x20;  - First order late: 6,348 customers, 161 came back (2.54%).
+
+&#x20;  - First order on time: 86,945 customers, 2,664 came back (3.06%).
+
+&#x20;  - First order not delivered: 1,697 customers, 63 came back (3.71%).
+
+&#x20;  - Groups add up to 94,990 customers and 2,888 repeat customers, matching Q4 and the view check.
+
+&#x20;  - Late first order means about 17% fewer repeat buyers (2.54 vs 3.06, calc).
+
+4\. What it means: A late first order goes with a lower return rate, but the difference is small (0.52 points). Almost nobody returns in either group.
+
+5\. Decision it supports: Late delivery is a weak retention lever in this data. Fix lateness for review and trust reasons first, and do not promise a big repeat-revenue gain.
+
+6\. Caveats: Only 161 repeat customers in the late group, so the gap is noisy. A rough check (calc) puts it at about 2.5 standard errors, borderline, and Sprint 3 will test it properly. "Not delivered" customers (3.71%) include orders still in progress, so that group is not clean. The data window is only about 2 years, so people who returned later are missing. Correlation only.
+
+7\. Follow-ups: Does the gap remain inside the same state and category? How long after the first order do repeat customers return?
+
+
+
+\## Q27 Repeat rate by first-order review score
+
+1\. Business question: Do customers with a bad first review come back less often?
+
+2\. Query file: batch\_06.sql (Q27). Output: q27.csv
+
+3\. Result (first order, reviewed):
+
+&#x20;  - 1 star: 10,168 customers, 2.96% repeat. 2 stars: 2.68%. 3 stars: 2.99%. 4 stars: 2.77%. 5 stars: 3.17% (1,738 of 54,913).
+
+&#x20;  - The whole range is 2.68% to 3.17%.
+
+4\. What it means: Review score of the first order hardly predicts a return. Even 1-star customers return about as often (2.96%) as 5-star customers (3.17%).
+
+5\. Decision it supports: Do not expect better reviews alone to fix retention. Repeat buying looks structurally low in this marketplace, so retention needs its own ideas (cross-sell, follow-up offers).
+
+6\. Caveats: Repeat counts are small in every group. Customers who never reviewed are excluded. The short window cuts off later returns. 5 stars does not mean "will return", it means "was happy".
+
+7\. Follow-ups: Is the repeat rate different by category of the first order? Do repeat customers buy cheaper or more expensive items?
+
+
+
+\## Q28 Late routes (seller state to customer state)
+
+1\. Business question: Which seller-state to customer-state routes (500+ items) are late most often?
+
+2\. Query file: batch\_06.sql (Q28). Output: q28.csv
+
+3\. Result (item level, delivered):
+
+&#x20;  - SP to MA: 549 items, 22.2 days, late 19.67%, review 3.67. SP to CE: 1,091 items, late 13.66%.
+
+&#x20;  - SP to RJ: 9,404 items, 16.0 days, late 13.49%, review 3.79. This one route is 43% of the 21,681 items in this top 10 (calc).
+
+&#x20;  - SP to BA: 2,626 items, late 12.76%. SP to PA: 765 items, 23.3 days, late 11.76%.
+
+&#x20;  - 9 of the 10 routes start in SP, the only other one is PR to RJ (late 11.12%).
+
+4\. What it means: Late deliveries cluster on routes from SP to the north-east and to RJ. SP to RJ matters most because of volume, about twice the overall late rate of 6.77% (calc).
+
+5\. Decision it supports: Ask the courier for a performance plan on SP to RJ first (volume), then SP to MA, CE and BA (rate). Offer longer promise dates on the slowest routes.
+
+6\. Caveats: Item level, so multi-item orders count several times. Most sellers are probably in SP, so a lot of routes start there. This is not tested here. Only routes with 500+ items, top 10 by late rate. Late rate does not tell whether the seller or the courier is slow on that route (Q9 suggests mostly courier, but not tested per route).
+
+7\. Follow-ups: What are late rates for routes inside RJ or inside MG? Which courier handles SP to RJ (not in this data)?
+
+
+
+\## Q29 Single-seller vs multi-seller orders
+
+1\. Business question: Are orders with items from several sellers delivered later?
+
+2\. Query file: batch\_06.sql (Q29). Output: q29.csv
+
+3\. Result (delivered orders):
+
+&#x20;  - 1 seller: 95,201 orders, 12.5 days, late 6.85%, review 4.17.
+
+&#x20;  - 2+ sellers: 1,275 orders (1.3% of delivered orders, calc), 9.1 days, late only 1.02%, but review just 2.86.
+
+4\. What it means: Multi-seller orders look better on delivery (faster, rarely late) but have by far the worst reviews. So customers can be very unhappy without any late delivery.
+
+5\. Decision it supports: Do not read "on time" as "no problem". Investigate multi-seller orders for split shipments (one parcel arrives, the rest do not).
+
+6\. Caveats: Why is not proven. My ASSUMPTION is partial delivery: the delivery date may be set when the first parcel arrives, so the order looks on time while other items are missing. Test it by reading comments for missing items in Sprint 3. Only 1,275 orders, small group. Seller count is by distinct seller in the order.
+
+7\. Follow-ups: How many of these 1,275 comments mention missing or not received items? Are the same sellers involved repeatedly?
+
+
+
+\## Q30 Lateness vs promised delivery window
+
+1\. Business question: Is lateness linked to how long the promised delivery window is?
+
+2\. Query file: batch\_06.sql (Q30). Output: q30.csv
+
+3\. Result (delivered orders, total 96,476):
+
+&#x20;  - Promised under 15 days: 12,002 orders, actual 5.6 days, late 6.21%, review 4.32.
+
+&#x20;  - 15-24 days: 39,932 orders, 10.9 days, late 7.62%, review 4.17.
+
+&#x20;  - 25-34 days: 34,203 orders, 15.1 days, late 6.93%, review 4.11.
+
+&#x20;  - 35+ days: 10,339 orders, 17.9 days, late 3.65%, review 4.07.
+
+&#x20;  - The 35+ bucket is late about half as often as the 15-24 bucket (3.65 vs 7.62, calc).
+
+4\. What it means: A longer promise lowers the late rate, but not by much, and reviews drift slightly down as deliveries get slower (4.32 to 4.07). Padding promises would lower "late" on paper without making delivery faster.
+
+5\. Decision it supports: A cheap first action is to set promise dates by route (longer on slow routes like SP to MA), not to pad everything.
+
+6\. Caveats: The promise window is not random. It is longer for far states, so state and distance are mixed into these numbers. Sales impact of longer promises (fewer orders) cannot be measured in this data (ASSUMPTION: a longer promise may reduce conversion). Whole-day arithmetic.
+
+7\. Follow-ups: How wrong is the estimate per state (promised minus actual)? Which routes have both a short promise and a high late rate?
+
+
+
+\## Hypothesis status after Sprint 2 (descriptive only)
+
+\- Late delivery lowers review score: strongly supported (4.29 vs 2.27, Q7-Q8), not yet controlled.
+
+\- Late delivery lowers repeat purchase: weak (2.54% vs 3.06%, Q26), small counts.
+
+\- Cross-state shipping drives lateness: partly (7.81% vs 4.45%, Q14), worst on SP to north-east routes (Q28).
+
+\- Certain categories or sellers drive bad reviews: yes. Categories differ more in reviews than in lateness (Q21), and weak sellers are late and slow to dispatch (Q17-Q18).
+
+\- Cancellations and unavailable items cost revenue: small (1.68% of gross) and they do not follow complaint spikes (Q22).
+

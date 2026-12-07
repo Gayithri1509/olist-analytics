@@ -1,0 +1,5 @@
+promise_bucket,delivered_orders,avg_actual_days,late_pct,avg_review
+1 promised under 15 days,12002,5.6,6.21,4.32
+2 promised 15-24 days,39932,10.9,7.62,4.17
+3 promised 25-34 days,34203,15.1,6.93,4.11
+4 promised 35+ days,10339,17.9,3.65,4.07
