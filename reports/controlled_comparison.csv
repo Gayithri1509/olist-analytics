@@ -1,0 +1,9 @@
+control,metric,gap,ci_low,ci_high,cells,late_orders_covered
+none (raw gap),review_score,-2.02,-2.059,-1.98,1,1.0
+none (raw gap),low,0.531,0.519,0.543,1,1.0
+category + customer state,review_score,-1.98,-2.026,-1.935,149,0.756
+category + customer state,low,0.522,0.508,0.536,149,0.756
+customer state + seller state,review_score,-1.987,-2.027,-1.946,51,0.926
+customer state + seller state,low,0.525,0.513,0.537,51,0.926
+category + customer state + seller state,review_score,-1.975,-2.02,-1.929,271,0.727
+category + customer state + seller state,low,0.522,0.508,0.536,271,0.727
