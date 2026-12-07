@@ -1,6 +1,6 @@
 # Data Quality Log
 
-Run: 2026-12-05 23:29
+Run: 2026-12-07 18:51
 
 ## Row counts
 ```
@@ -10,14 +10,17 @@ Run: 2026-12-05 23:29
                 geolocation_clean   19015
                       order_items  112650
                    order_payments  103886
-                    order_reviews   99223
-              order_reviews_clean   98672
+                    order_reviews   99224
+              order_reviews_clean   98673
                            orders   99441
                      orders_clean   99441
 product_category_name_translation      71
                          products   32951
                    products_clean   32951
                           sellers    3095
+               v_customer_summary   94990
+                v_orders_enriched   99441
+             v_seller_performance    3053
 ```
 
 ## Duplicate keys (rows minus distinct)
@@ -67,11 +70,3 @@ order_status  orders   pct
      created       5  0.01
     approved       2  0.00
 ```
-## Findings and decisions
-- order_reviews: 1 row had zero dates in both date columns. Converted to NULL in order_reviews_clean, row kept.
-- order_reviews: 814 duplicate review_id and 551 orders with multiple reviews. order_reviews_clean keeps the latest review per order (98,672 rows).
-- 775 orders have no items. To be checked by order_status in Sprint 2.
-- Data covers 2016-09-04 to 2018-10-17 only. Findings are limited to this window.
-- products_clean: products without a category are labelled unknown (1,425 reviewed orders in Q21). Not removed.
-- orders timestamps: 1,359 orders have carrier handover before approval and 23 orders have delivery before carrier handover (source inconsistency). Orders kept. Negative stage durations set to NULL for dispatch and courier analysis, flagged in carrier_before_approval and delivered_before_carrier.
-- Python validation notebook: 26 PASS, 2 FAIL. The 2 FAIL are the timestamp-order checks above, documented as known source issues.
