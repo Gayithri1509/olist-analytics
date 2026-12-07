@@ -480,6 +480,136 @@ Currency: BRL. Data window: 2016-09-04 to 2018-10-17. Net = excluding canceled a
 
 5\. Decision it supports: Do not build a "reorder the same item" feature. Retention ideas should focus on cross-selling other products, in categories like sports\_leisure and health\_beauty.
 
+
+
+
+
+\## Q21 Worst-reviewed categories and their lateness
+
+1\. Business question: Which categories (500+ reviewed orders) have the worst reviews, and are they also late more often?
+
+2\. Query file: sql/04\_business\_queries/batch\_05.sql (Q21). Output: q21.csv
+
+3\. Result (net orders with a review):
+
+&#x20;  - office\_furniture: 1,262 orders, avg review 3.62, low-review (1-2 stars) 22.66%, late 7.96%.
+
+&#x20;  - bed\_bath\_table: 9,295 orders, review 3.97, low-review 16.66%, late 7.28%.
+
+&#x20;  - telephony: review 4.01, low 15.27%. furniture\_decor: review 4.02, low 16.39%. computers\_accessories: review 4.04, low 15.73%.
+
+&#x20;  - "unknown" category (products without a category): 1,425 orders, review 3.93, low 19.51%.
+
+&#x20;  - Late rates of all these categories sit between 5.85% and 7.96%, close to the overall 6.77%. Low-review rates sit between 13.60% and 22.66%, while overall low-review is 14.69% (14,494 of 98,672 reviews, calc).
+
+4\. What it means: Categories differ much more in reviews than in lateness. office\_furniture is only about 1.2 points later than average (calc) but has about 8 points more low reviews (calc). So lateness alone does not explain bad category reviews, product quality, damage or expectations probably matter too (ASSUMPTION, not tested).
+
+5\. Decision it supports: Review office\_furniture, bed\_bath\_table and furniture\_decor for product or packaging problems, separately from delivery fixes.
+
+6\. Caveats: An order with items from several categories counts in each. Late rate here is on net reviewed orders, the 6.77% overall is on delivered orders, so bases differ slightly. Only the 10 lowest-review categories with 500+ orders. Review text was not read. 1,425 orders have an unknown category, that is a data quality gap.
+
+7\. Follow-ups: What do the comments of office\_furniture 1-star reviews say? Does the review gap between late and on-time remain inside each category (Sprint 3)?
+
+
+
+\## Q22 Lost order rate by month
+
+1\. Business question: How does the lost order rate (definition A: canceled + unavailable) change by month?
+
+2\. Query file: batch\_05.sql (Q22). Output: q22.csv
+
+3\. Result (months with 1000+ orders):
+
+&#x20;  - Feb 2017: 3.48% (62 of 1,780). Mar 2017: 2.42% (65 of 2,682).
+
+&#x20;  - From Apr 2017 to Dec 2017 mostly 1.1% to 2.0%. Nov 2017: 1.60% (121 of 7,544).
+
+&#x20;  - 2018: Jan 1.13%, Feb 1.53%, Mar 0.60%, Apr 0.29% (20 of 6,939), May 0.58%, Jun 0.36%, Jul 0.94%, Aug 1.40% (91 of 6,512).
+
+4\. What it means: Lost orders are small and mostly fell over time. They do not follow the late-delivery spikes: Mar 2018 had 18.96% late deliveries (Q6) but only 0.60% lost orders.
+
+5\. Decision it supports: Cancellations are not what drives the complaint spikes, so they stay below delivery in priority. Watch the rise from 0.29% (Apr 2018) to 1.40% (Aug 2018).
+
+6\. Caveats: Uses lost definition A only (1,234 orders overall). The rise in mid-2018 may be partly real and partly timing (statuses of recent orders may not be final, ASSUMPTION). Months under 1000 orders are hidden.
+
+7\. Follow-ups: Are the Jul-Aug 2018 cancellations concentrated in certain sellers or categories?
+
+
+
+\## Q23 Lost order rate by state
+
+1\. Business question: Which states (1000+ orders) have the highest lost order rate?
+
+2\. Query file: batch\_05.sql (Q23). Output: q23.csv
+
+3\. Result: SP 1.48% (619 of 41,746), PR 1.23%, RJ 1.20% (154), MG 1.19%, GO 1.09%, BA 1.07%, SC 1.02%, CE 0.97%, RS 0.90%, DF 0.89%. SP holds 619 of the 1,234 lost orders, about 50% (calc).
+
+4\. What it means: Rates are very close (0.89% to 1.48%), so no state has a cancellation crisis. SP has the highest rate even though its late rate is the lowest of the big states (Q3), so lost orders and late orders are different problems.
+
+5\. Decision it supports: Cancellation fixes (stock accuracy, seller availability) are about SP volume, not a regional issue.
+
+6\. Caveats: Top 10 states by rate, among states with 1000+ orders only. Orders of all statuses are in the base. Small differences between states could be chance.
+
+7\. Follow-ups: Are SP lost orders mostly "unavailable" (stock problem) or "canceled" (customer choice)?
+
+
+
+\## Q24 Freight cost by category
+
+1\. Business question: Which categories carry the heaviest freight cost relative to item price?
+
+2\. Query file: batch\_05.sql (Q24). Output: q24.csv
+
+3\. Result (categories with 1000+ items, net orders):
+
+&#x20;  - electronics 29.5% (freight 46,337 on 157,080 of items), office\_furniture 25.0%, furniture\_decor 23.7% (172,161 on 727,465), housewares 23.2%, telephony 22.0%, bed\_bath\_table 19.7% (204,422 on 1,035,964).
+
+&#x20;  - Four categories from the bad-review list in Q21 (office\_furniture, bed\_bath\_table, telephony, furniture\_decor) also appear here (calc).
+
+4\. What it means: In several categories the customer pays roughly 20% to 30% on top of the item price for shipping. Bulky categories overlap with the categories that have lower reviews.
+
+5\. Decision it supports: Test free-shipping thresholds or regional shipping hubs for furniture and housewares. Check whether high freight makes customers more critical.
+
+6\. Caveats: Overlap with low reviews is a pattern, not proof (heavy items may also be damaged more often). Ranking only includes categories with 1000+ items. Freight % is a ratio of totals, not an average per order. The overall freight share across all categories was not computed.
+
+7\. Follow-ups: Does review score fall as freight % of the order rises? Is freight higher for cross-state routes?
+
+
+
+\## Q25 Review comments by score
+
+1\. Business question: How many reviews include a written comment, by score?
+
+2\. Query file: batch\_05.sql (Q25). Output: q25.csv
+
+3\. Result:
+
+&#x20;  - 1 star: 8,706 of 11,363 have a comment (76.62%). 2 stars: 2,133 of 3,131 (68.13%).
+
+&#x20;  - 3 stars: 43.50%. 4 stars: 31.23%. 5 stars: 35.86%.
+
+&#x20;  - Overall 40,765 of 98,672 reviews have a comment (41.3%, calc). Low reviews (1-2 stars): 10,839 comments (calc), 74.8% of 14,494 low reviews (calc).
+
+4\. What it means: Unhappy customers write much more often, so we have about 10,800 written complaints to read. That is enough to group complaints by topic.
+
+5\. Decision it supports: Run a keyword analysis (late delivery, damaged, wrong item, missing item) on the 1-2 star comments in Sprint 3.
+
+6\. Caveats: Comments are in Portuguese, keyword matching is rough and needs a manual check of about 50 reviews to report accuracy. About 25% of low reviews have no text. Whitespace-only comments counted as no comment.
+
+7\. Follow-ups: What share of 1-2 star comments mention delivery vs product problems? Does that share differ between late and on-time orders?
+
+
+
+\## Headline signals update
+
+\- Late orders are 6.7% of reviewed delivered orders (6,382 of 95,829, calc) but produce 32% of all 1-2 star reviews among them (3,983 of 12,276, calc from Q7).
+
+\- Cancellations (1.24% of orders) do not follow the complaint spikes.
+
+\- Category differences in review score are larger than category differences in lateness, so category quality needs its own check.
+
+
+
 6\. Caveats: Counts pairs of customer and product. My guess was that the top categories would be consumables, and the data does not show that (sports\_leisure and home\_appliances lead). Low counts, differences between categories are small and could be chance. Window is only about 2 years.
 
 7\. Follow-ups: What is the gap in days between the first and the second order for repeat customers? Do repeat customers have better first-order reviews?

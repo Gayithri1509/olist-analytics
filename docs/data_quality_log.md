@@ -72,3 +72,4 @@ order_status  orders   pct
 - order_reviews: 814 duplicate review_id and 551 orders with multiple reviews. order_reviews_clean keeps the latest review per order (98,672 rows).
 - 775 orders have no items. To be checked by order_status in Sprint 2.
 - Data covers 2016-09-04 to 2018-10-17 only. Findings are limited to this window.
+- products_clean: products without a category are labelled unknown (1,425 reviewed orders in Q21). Not removed.
